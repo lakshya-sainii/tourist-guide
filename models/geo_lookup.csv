@@ -1,0 +1,154 @@
+UserCountry,UserContinent,UserRegion,visits
+Algeria,Africa,North Africa,4
+Angola,Africa,Southern Africa,6
+Botswana,Africa,Southern Africa,4
+Burkina Faso,Africa,West Africa,1
+Cameroon,Africa,Central Africa,2
+Cape Verde,Africa,West Africa,1
+Chad,Africa,Central Africa,1
+Egypt,Africa,North Africa,146
+Ethiopia,Africa,East Africa,2
+Ghana,Africa,West Africa,5
+Kenya,Africa,East Africa,16
+Mauritius,Africa,East Africa,30
+Morocco,Africa,North Africa,15
+Mozambique,Africa,Southern Africa,2
+NIGERIA,Africa,West Africa,8
+Namibia,Africa,Southern Africa,4
+Rwanda,Africa,Central Africa,3
+Senegal,Africa,West Africa,4
+Seychelles,Africa,East Africa,2
+South Africa,Africa,Southern Africa,590
+Sudan,Africa,East Africa,1
+Tanzania,Africa,East Africa,9
+Tunisia,Africa,North Africa,6
+Uganda,Africa,East Africa,2
+Zambia,Africa,East Africa,2
+Zimbabwe,Africa,East Africa,1
+Argentina,America,South America,31
+Bahamas,America,Caribbean,4
+Barbados,America,Caribbean,2
+Belize,America,Central America,2
+Bolivia,America,South America,1
+Brazil,America,South America,132
+Canada,America,Northern America,1393
+Chile,America,South America,30
+Colombia,America,South America,12
+Costa Rica,America,Central America,25
+Cuba,America,Caribbean,1
+Curacao,America,Caribbean,8
+Dominican Republic,America,Caribbean,2
+Ecuador,America,South America,11
+Grand Cayman,America,Caribbean,2
+Guatemala,America,Central America,6
+Honduras,America,Central America,2
+Jamaica,America,Caribbean,9
+Mexico,America,Northern America,98
+Nicaragua,America,Central America,2
+Panama,America,Central America,7
+Peru,America,South America,8
+Puerto Rico,America,Caribbean,11
+St Martin / St Maarten,America,Caribbean,5
+Trinidad and Tobago,America,Caribbean,5
+Turks and Caicos Islands,America,Caribbean,3
+United States,America,Northern America,5695
+Uruguay,America,South America,2
+Afghanistan,Asia,South Asia,1
+Armenia,Asia,Central Asia,2
+Asia,Asia,Unknown,20
+Bahrain,Asia,Middle East,25
+Bangladesh,Asia,South Asia,137
+Bhutan,Asia,South Asia,3
+Brunei Darussalam,Asia,South East Asia,44
+Cambodia,Asia,South East Asia,47
+China,Asia,East Asia,589
+Cyprus,Asia,Middle East,60
+East Timor,Asia,South East Asia,15
+Hong Kong,Asia,East Asia,18
+India,Asia,South Asia,2375
+Indonesia,Asia,South East Asia,4412
+Iran,Asia,Middle East,57
+Iraq,Asia,Middle East,3
+Israel,Asia,Middle East,22
+Japan,Asia,East Asia,226
+Jordan,Asia,Middle East,36
+Kazakhstan,Asia,Central Asia,3
+Kuwait,Asia,Middle East,40
+Kyrgyzstan,Asia,Central Asia,1
+Laos,Asia,South East Asia,5
+Lebanon,Asia,Middle East,37
+Libya,Asia,Middle East,1
+Malaysia,Asia,South East Asia,1337
+Maldives,Asia,South Asia,22
+Mongolia,Asia,Central Asia,9
+Myanmar,Asia,South East Asia,13
+Nepal,Asia,South Asia,25
+Oman,Asia,Middle East,35
+Pakistan,Asia,South Asia,30
+Palestine,Asia,Middle East,7
+Philippines,Asia,South East Asia,400
+Qatar,Asia,Middle East,112
+Saudi Arabia,Asia,Middle East,123
+Singapore,Asia,South East Asia,2527
+South Korea,Asia,East Asia,118
+Sri Lanka,Asia,South Asia,98
+Taiwan,Asia,East Asia,83
+Thailand,Asia,South East Asia,425
+Turkey,Asia,Middle East,128
+United Arab Emirates,Asia,Middle East,500
+Uzbekistan,Asia,Central Asia,1
+Vietnam,Asia,South East Asia,152
+Yemen,Asia,Middle East,5
+Australia,Australia & Oceania,Australia,12683
+Fiji,Australia & Oceania,Oceania,11
+French Polynesia,Australia & Oceania,Oceania,5
+Mariana Islands,Australia & Oceania,Oceania,19
+Marshall Islands,Australia & Oceania,Oceania,2
+New Caledonia,Australia & Oceania,Oceania,2
+New Zealand,Australia & Oceania,Oceania,1414
+Papua New Guinea,Australia & Oceania,Oceania,5
+Tonga,Australia & Oceania,Oceania,1
+Vanuatu,Australia & Oceania,Oceania,3
+Albania,Europe,Southern Europe,5
+Austria,Europe,Central Europe,80
+Azerbaijan,Europe,Eastern Europe,3
+Belarus,Europe,Eastern Europe,4
+Belgium,Europe,Western Europe,286
+Bosnia and Herzegovina,Europe,Southern Europe,7
+Bulgaria,Europe,Southern Europe,64
+Croatia,Europe,Central Europe,46
+Czech Republic,Europe,Central Europe,124
+Denmark,Europe,Northern Europe,223
+Estonia,Europe,Central Europe,57
+Europe,Europe,Unknown,8
+Finland,Europe,Northern Europe,153
+France,Europe,Western Europe,391
+Georgia,Europe,Eastern Europe,371
+Germany,Europe,Central Europe,508
+Greece,Europe,Southern Europe,110
+Hungary,Europe,Central Europe,75
+Iceland,Europe,Northern Europe,29
+Ireland,Europe,Western Europe,216
+Italy,Europe,Southern Europe,268
+Latvia,Europe,Central Europe,36
+Lithuania,Europe,Central Europe,45
+Luxembourg,Europe,Central Europe,23
+Malta,Europe,Southern Europe,40
+Moldova,Europe,Southern Europe,6
+Monaco,Europe,Western Europe,2
+Montenegro,Europe,Southern Europe,4
+Netherlands,Europe,Western Europe,811
+Norway,Europe,Northern Europe,148
+Poland,Europe,Central Europe,560
+Portugal,Europe,Southern Europe,137
+Republic of North Macedonia,Europe,Southern Europe,17
+Romania,Europe,Central Europe,181
+Russia,Europe,Eastern Europe,82
+Serbia,Europe,Central Europe,36
+Slovakia,Europe,Central Europe,49
+Slovenia,Europe,Central Europe,60
+Spain,Europe,Southern Europe,280
+Sweden,Europe,Northern Europe,251
+Switzerland,Europe,Central Europe,238
+Ukraine,Europe,Eastern Europe,22
+United Kingdom,Europe,Western Europe,6302

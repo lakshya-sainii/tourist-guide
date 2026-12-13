@@ -1,0 +1,107 @@
+{
+  "input_cols": [
+    "UserContinent",
+    "UserRegion",
+    "UserCountry",
+    "VisitYear",
+    "VisitMonth",
+    "AttractionId",
+    "AttractionType",
+    "AttractionTheme",
+    "AttractionLocation"
+  ],
+  "mode_classes": [
+    "Business",
+    "Couples",
+    "Family",
+    "Friends",
+    "Solo"
+  ],
+  "popularity": {
+    "640": 12369,
+    "841": 6079,
+    "748": 5585,
+    "824": 3216,
+    "737": 3198,
+    "650": 2930,
+    "673": 2832,
+    "369": 2641,
+    "749": 2184,
+    "481": 2016,
+    "1171": 1576,
+    "1166": 946,
+    "1278": 770,
+    "1297": 673,
+    "888": 381,
+    "1220": 328,
+    "1280": 324,
+    "1238": 280,
+    "1225": 190,
+    "1133": 129,
+    "1137": 115,
+    "947": 83,
+    "937": 64,
+    "897": 55,
+    "975": 53,
+    "913": 53,
+    "920": 43,
+    "877": 36,
+    "949": 31,
+    "928": 28
+  },
+  "months": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+  ],
+  "default_year": 2019,
+  "regression_model": "LightGBM (tuned)",
+  "classification_model": "LightGBM (tuned)",
+  "summary": [
+    {
+      "task": "Regression",
+      "model": "LightGBM (tuned)",
+      "headline": "RMSE 0.901 | MAE 0.711 | R\u00b2 0.121",
+      "vs baseline": "1.6% lower RMSE than attraction-mean, 6.3% than global mean"
+    },
+    {
+      "task": "Classification",
+      "model": "LightGBM (tuned)",
+      "headline": "macro-F1 0.287 | accuracy 0.376 | balanced acc 0.334",
+      "vs baseline": "majority-class acc 0.420, macro-F1 0.118"
+    },
+    {
+      "task": "Rec. (new visitor)",
+      "model": "Segment: Mode \u2192 country \u00d7 mode + quality 0.0",
+      "headline": "Hit@5 0.656 | NDCG@10 0.554",
+      "vs baseline": "global popularity Hit@5 0.620; random 0.172"
+    },
+    {
+      "task": "Rec. (returning visitor)",
+      "model": "Hybrid {'cf': 2, 'svd': 0, 'content': 1, 'segment': 1, 'quality': 0}",
+      "headline": "Hit@5 0.690 | NDCG@10 0.568",
+      "vs baseline": "popularity Hit@5 0.556; random 0.175"
+    }
+  ],
+  "cold_start": {
+    "hierarchy": "Mode \u2192 country \u00d7 mode",
+    "lambda": 30.0,
+    "quality_weight": 0.0
+  },
+  "hybrid_weights": {
+    "cf": 2,
+    "svd": 0,
+    "content": 1,
+    "segment": 1,
+    "quality": 0
+  }
+}
