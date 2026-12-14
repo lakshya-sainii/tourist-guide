@@ -1243,6 +1243,83 @@ def dumbbell(rows: list[tuple[str, list[tuple[str, float, str]]]], xtitle: str, 
     return base(fig, h, legend=True)
 
 
+# ------------------------------------------------------------------ Mini "recap" charts: one small, friendly chart at the end of each page
+def _mini(fig: go.Figure, h: int = 250, title: str | None = None) -> go.Figure:
+    base(fig, h, title)
+    fig.update_layout(plot_bgcolor="rgba(0,0,0,0)", margin=dict(l=10, r=10, t=46 if title else 10, b=10))
+    fig.update_xaxes(showgrid=False, zeroline=False)
+    fig.update_yaxes(showgrid=False, zeroline=False)
+    try:                                    # rounded bars (needs a recent Plotly; silently skipped on older ones)
+        fig.update_traces(marker_cornerradius=8, selector=dict(type="bar"))
+    except Exception:
+        pass
+    return fig
+
+
+def mini_happy(df: pd.DataFrame) -> go.Figure:
+    h, o, u = int((df.Rating >= 4).sum()), int((df.Rating == 3).sum()), int((df.Rating <= 2).sum())
+    fig = go.Figure(go.Pie(labels=["Happy (4-5 stars)", "Okay (3 stars)", "Unhappy (1-2 stars)"], values=[h, o, u], hole=.68, sort=False,
+                           marker=dict(colors=[T["primary"], T["sky"], T["pink"]], line=dict(color="#0A0A0A", width=3)), textinfo="none", hovertemplate="%{label}: %{percent}<extra></extra>"))
+    fig.add_annotation(text=f"<b>{df.Rating.mean():.1f}</b> ★", showarrow=False, font=dict(size=26))
+    fig.update_layout(legend=dict(orientation="h", y=-0.02, x=0.5, xanchor="center", font=dict(size=11)))
+    return _mini(fig, 260, "😊 How happy are visitors?").update_layout(showlegend=True)
+
+
+def mini_podium(sc: pd.DataFrame) -> go.Figure:
+    top = sc.head(3).reset_index(drop=True)
+    order = [1, 0, 2] if len(top) == 3 else list(range(len(top)))
+    medals, cols = ["🥇", "🥈", "🥉"], [T["primary"], T["sky"], T["orange"]]
+    names = [top.Attraction[i] for i in order]
+    fig = go.Figure(go.Bar(x=[n[:13] + ("…" if len(n) > 13 else "") for n in names], y=[int(top.Visits[i]) for i in order], customdata=names, marker=dict(color=[cols[i] for i in order]),
+                           text=[f"{medals[i]}<br>{int(top.Visits[i]):,}" for i in order], textposition="outside", cliponaxis=False, hovertemplate="%{customdata}: %{y:,} visits<extra></extra>"))
+    fig.update_yaxes(visible=False, range=[0, int(top.Visits.max()) * 1.4]); fig.update_xaxes(tickfont=dict(size=10))
+    return _mini(fig, 260, "🏆 The busiest places")
+
+
+def mini_countries(df: pd.DataFrame) -> go.Figure:
+    c = df.UserCountry.value_counts(normalize=True).head(5).iloc[::-1]
+    fig = go.Figure(go.Bar(x=c.values, y=c.index, orientation="h", marker=dict(color=T["primary"]), text=[f"{v:.0%}" for v in c.values], textposition="outside", cliponaxis=False,
+                           hovertemplate="%{y}: %{x:.1%} of visits<extra></extra>"))
+    fig.update_xaxes(visible=False, range=[0, c.max() * 1.3]); fig.update_yaxes(tickfont=dict(size=12))
+    return _mini(fig, 260, "🌍 Top 5 home countries")
+
+
+def mini_sparkline(df: pd.DataFrame) -> go.Figure:
+    m = df.groupby("VisitMonth").size().reindex(range(1, 13), fill_value=0)
+    pk, lo = int(m.idxmax()), int(m.idxmin())
+    fig = go.Figure(go.Scatter(x=MON, y=m.values, mode="lines", line=dict(color=T["primary"], width=3, shape="spline", smoothing=.8), fill="tozeroy",
+                               fillgradient=dict(type="vertical", colorscale=[[0, "rgba(0,123,167,0)"], [1, "rgba(0,123,167,.45)"]]), hovertemplate="%{x}: %{y:,} visits<extra></extra>"))
+    for mth, col, txt in [(pk, T["pink"], "busiest"), (lo, T["sky"], "quietest")]:
+        fig.add_trace(go.Scatter(x=[MON[mth - 1]], y=[int(m[mth])], mode="markers+text", text=[f"{txt}<br>{MON[mth - 1]}"], textposition="top center", showlegend=False, hoverinfo="skip",
+                                 marker=dict(size=11, color=col, line=dict(width=2, color="#FFFFFF"))))
+    fig.update_yaxes(visible=False, range=[0, int(m.max()) * 1.45]); fig.update_xaxes(tickfont=dict(size=10))
+    return _mini(fig, 260, "📅 The year at a glance")
+
+
+def mini_mode_bars(pm: pd.Series) -> go.Figure:
+    p = pm.reindex(MODES).fillna(0); top = p.idxmax()
+    fig = go.Figure(go.Bar(x=list(p.index), y=p.values, marker=dict(color=[T["pink"] if m == top else T["primary"] for m in p.index]), text=[f"{v:.0%}" for v in p.values],
+                           textposition="outside", cliponaxis=False, hovertemplate="%{x}: %{y:.0%}<extra></extra>"))
+    fig.update_yaxes(visible=False, range=[0, max(float(p.max()) * 1.35, .1)]); fig.update_xaxes(tickfont=dict(size=11))
+    return _mini(fig, 260, "🧳 Likely trip style")
+
+
+def mini_hits(rr: float, rc: float, ours: float) -> go.Figure:
+    vals = [rr, rc, ours]
+    fig = go.Figure(go.Bar(x=["Random 5", "Popular 5", "Our 5"], y=vals, marker=dict(color=[T["mute"], T["sky"], T["primary"]]), text=[f"{v:.0%}" for v in vals],
+                           textposition="outside", cliponaxis=False, hovertemplate="%{x}: %{y:.0%} find their place<extra></extra>"))
+    fig.update_yaxes(visible=False, range=[0, max(vals) * 1.35])
+    return _mini(fig, 260, "🎯 Right place in the top 5?")
+
+
+def mini_kept(kept: int, removed: int) -> go.Figure:
+    fig = go.Figure(go.Pie(labels=["Kept", "Removed (repeats)"], values=[kept, removed], hole=.68, sort=False, marker=dict(colors=[T["primary"], T["pink"]], line=dict(color="#0A0A0A", width=3)),
+                           textinfo="none", hovertemplate="%{label}: %{value:,}<extra></extra>"))
+    fig.add_annotation(text=f"<b>{kept / (kept + removed):.0%}</b><br><span style='font-size:12px'>kept</span>", showarrow=False, font=dict(size=24))
+    fig.update_layout(legend=dict(orientation="h", y=-0.02, x=0.5, xanchor="center", font=dict(size=11)))
+    return _mini(fig, 260, "🧹 After cleaning").update_layout(showlegend=True)
+
+
 # ==================================================================================================
 # 5. PLAIN-LANGUAGE PAGE SUMMARIES
 # ==================================================================================================
@@ -1607,6 +1684,87 @@ def page_data(df, k, sc):
                                    ("IsDomestic", "True if the visitor lives in Indonesia")], columns=["Column", "Meaning"]), hide_index=True, width="stretch")
 
 
+def recap(page: str, df: pd.DataFrame, k: dict, sc: pd.DataFrame) -> None:
+    """End-of-page card: 'what was on this page' in a few plain lines + one small, friendly chart."""
+    B = lambda x: f"<b>{html.escape(str(x))}</b>"
+    ss = st.session_state
+    bullets: list[str] = []; take = ""; fig = None
+    if page == "Big Picture":
+        cont, mode = df.groupby(["UserContinent", "VisitMode"]).size().idxmax()
+        visits, users, places = f"{k['visits']:,}", f"{k['users']:,}", k["attractions"]
+        bullets = [f"We looked at {B(visits)} visits by {B(users)} tourists across {B(places)} places.",
+                   f"Most visitors are happy: {B(pct(k['pct_45']))} of visits got 4-5 stars (average {B(round(k['avg_rating'], 1))} out of 5).",
+                   f"The biggest group is {B(cont)} visitors travelling as {B(mode)}; the busiest place is {B(k['top_attraction'])}."]
+        take = f"Demand is concentrated - the 5 biggest places get {B(pct(sc.head(5).Share.sum()))} of all visits."
+        fig = mini_happy(df)
+    elif page == "Places":
+        mv, mr = sc.Visits.median(), sc.AvgRating.median()
+        gems = sc[(sc.Visits < mv) & (sc.AvgRating >= mr)].sort_values("AvgRating", ascending=False)
+        t = df.groupby("AttractionType").Rating.mean().sort_values()
+        pick = ss.get("pl_pick") if ss.get("pl_pick") in set(df.Attraction) else sc.iloc[0].Attraction
+        mix = df[df.Attraction == pick].VisitMode.value_counts(normalize=True)
+        bullets = [f"{B(sc.iloc[0].Attraction)} is the busiest place - but busy is not the same as loved: {B(len(gems))} 'hidden gems' have fewer visitors and better-than-typical ratings."]
+        if len(t) > 1:
+            bullets.append(f"{B(t.index[-1])} are rated best ({t.iloc[-1]:.2f}) and {B(t.index[0])} lowest ({t.iloc[0]:.2f}).")
+        bullets.append(f"At {B(pick)}, {B(mix.index[0])} travellers are the biggest group ({mix.iloc[0]:.0%}).")
+        take = ("Look beyond the crowds: " + ", ".join(B(n) for n in gems.head(2).Attraction) + " are worth a look.") if len(gems) else "Compare busy and loved places before recommending a visit."
+        fig = mini_podium(sc)
+    elif page == "Visitors":
+        c = df.UserCountry.value_counts(); t, _mv = _country_table(df)
+        bullets = [f"{B(c.index[0])} sends the most visitors ({B(pct(c.iloc[0] / len(df)))}); the top 5 countries make up {B(pct(c.head(5).sum() / len(df)))}.",
+                   f"Visitors come from {B(df.UserCountry.nunique())} countries, and {B(pct(df.IsDomestic.mean()))} of visits are by people living in Indonesia.",
+                   f"Happiest visitors: {B(t.index[0])} ({t['mean'].iloc[0]:.2f}); hardest to please: {B(t.index[-1])} ({t['mean'].iloc[-1]:.2f})."]
+        take = f"A few home markets matter most - {B(c.index[0])} alone is {B(pct(c.iloc[0] / len(df)))} of visits."
+        fig = mini_countries(df)
+    elif page == "When to Go":
+        mm = df.groupby(["VisitMonth", "MonthName"]).size().rename("v").reset_index().sort_values("v", ascending=False)
+        quiet = ", ".join(mm.tail(3).MonthName[::-1])
+        hol = df.groupby("VisitMonth").size(); hm = hol.index.isin([6, 7, 8, 12])
+        bullets = [f"{B(mm.iloc[0].MonthName)} is the busiest month and {B(mm.iloc[-1].MonthName)} the quietest."]
+        if hm.any() and (~hm).any():
+            up = f"{hol[hm].mean() / hol[~hm].mean() - 1:+.0%}"
+            bullets.append(f"School-holiday months (Jun-Aug, Dec) are {B(up)} busier than the rest.")
+        pre, post = df[df.VisitDate < "2020-03-01"], df[df.VisitDate >= "2020-03-01"]
+        if len(pre) and len(post):
+            drop = post.groupby("VisitDate").size().mean() / pre.groupby("VisitDate").size().mean() - 1
+            drop_txt = f"{drop:+.0%}"
+            bullets.append(f"After March 2020 (COVID-19) visits per month changed by {B(drop_txt)}.")
+        take = f"For fewer crowds go in {B(quiet)}; expect the most visitors in {B(mm.iloc[0].MonthName)}."
+        fig = mini_sparkline(df)
+    elif page == "Trip Planner":
+        M = get_models(); country = ss.get("pl_country") or "Australia"; month = int(ss.get("pl_month") or 8)
+        g = M["geo"].loc[country]
+        pm = tu.predict_mode_for_profile(M["clf"], M["meta"]["mode_classes"], M["att"], M["pop"], g.UserContinent, g.UserRegion, country, month)
+        r = cold_recs(M["rec"], {"UserContinent": g.UserContinent, "UserCountry": country, "VisitMode": None}, 3, float(M["meta"]["cold_start"]["quality_weight"]))
+        bullets = [f"For a visitor from {B(country)} in {B(calendar.month_name[month])}, the likely trip style is {B(pm.index[0])} ({pm.iloc[0]:.0%}).",
+                   f"Top suggested places: {', '.join(B(n) for n in r.head(3).Attraction)}.",
+                   "These are hints learnt from past visitors - not promises."]
+        take = "Use the planner as a starting point, and check the 'How Accurate?' page before relying on it."
+        fig = mini_mode_bars(pm)
+    elif page == "How Accurate?":
+        a = _acc_numbers()
+        err, our_f1, maj_f1 = f"{a['ours']:.2f}", f"{a['our_f1']:.2f}", f"{a['maj_f1']:.2f}"
+        bullets = [f"Star rating: off by about {B(err)} stars - only slightly better than using each place's own average.",
+                   f"Travel style: a balanced score of {B(our_f1)} vs {B(maj_f1)} for always saying 'Couples' - a mild lean.",
+                   f"Place suggestions: the right place is in our top 5 for {B(pct(a['c_hit']))} of new visitors (random: {pct(a['rr'])})."]
+        take = "The place suggestions are the strongest part; treat rating and travel-style predictions as hints."
+        fig = mini_hits(a["rr"], a["rc"], a["c_hit"])
+    else:
+        n = len(get_data())
+        bullets = [f"The raw file had {B('52,930')} visits; after removing {B('3,722')} repeated entries, {B(format(n, ','))} remain.",
+                   "City names were unreliable, so only country and continent are used.",
+                   f"2020-2022 holds just {B('about 1.5%')} of the visits, so read those years with care."]
+        take = "The numbers are solid at country and continent level - that is the level this app works at."
+        fig = mini_kept(n, 52930 - n)
+    section("★", "Quick recap", "So, what was on this page?")
+    c1, c2 = st.columns([3, 2], vertical_alignment="center")
+    with c1:
+        st.markdown('<div class="card"><h4>In short</h4><ul>' + "".join(f"<li>{x}</li>" for x in bullets) + f"</ul><p><b>Takeaway:</b> {take}</p></div>", unsafe_allow_html=True)
+    with c2:
+        with st.container(border=True):
+            plot(fig, f"recap_{page}")
+
+
 PAGE_FN = {"Big Picture": page_big, "Places": page_places, "Visitors": page_visitors, "When to Go": page_when, "Trip Planner": page_planner, "How Accurate?": page_accuracy, "Data Notes": page_data}
 
 
@@ -1689,6 +1847,10 @@ def main() -> None:
     if fs.active_count(ymin, ymax):
         st.markdown('<div class="chips">' + "".join(f"<span>{html.escape(c_)}</span>" for c_ in fs.summary()) + "</div>", unsafe_allow_html=True)
     PAGE_FN[page](df, k, sc)
+    try:
+        recap(page, df, k, sc)
+    except Exception:
+        st.caption("Recap is not available for this selection.")
     st.markdown('<div class="foot">TOURISM EXPERIENCE ANALYTICS / INDONESIA ATTRACTIONS 2013-2022 / BUILT WITH PYTHON, SCIKIT-LEARN, LIGHTGBM, PLOTLY AND STREAMLIT</div>', unsafe_allow_html=True)
     assistant(page, df, k, sc)
 
